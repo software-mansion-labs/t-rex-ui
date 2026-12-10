@@ -3,11 +3,11 @@ const path = require('path');
 
 /**
  * @param {import('@docusaurus/types').LoadContext} _context
- * @param {{ llms?: boolean | object, collapsibleSidebar?: boolean }} options
+ * @param {{ llms?: boolean | object, collapsibleSidebar?: boolean, landingPage?: boolean }} options
  * @returns {import('@docusaurus/types').Preset}
  */
 function presetTRexUI(_context, options = {}) {
-  const { llms = true, collapsibleSidebar = false } = options;
+  const { llms = true, collapsibleSidebar = false, landingPage = true } = options;
 
   /** @type {import('@docusaurus/types').PluginConfig[]} */
   const plugins = [];
@@ -23,7 +23,7 @@ function presetTRexUI(_context, options = {}) {
   }
 
   return {
-    themes: [/** @type {import('@docusaurus/types').PluginConfig} */ ([path.join(__dirname, 'theme.cjs'), { showLLMButton: llms !== false, collapsibleSidebar }])],
+    themes: [/** @type {import('@docusaurus/types').PluginConfig} */ ([path.join(__dirname, 'theme.cjs'), { showLLMButton: llms !== false, collapsibleSidebar, landingPage }])],
     plugins,
   };
 }

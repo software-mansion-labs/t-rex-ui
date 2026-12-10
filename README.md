@@ -40,6 +40,7 @@ require.resolve('@swmansion/t-rex-ui/preset'),
 |--------|---------|-------------|
 | `llms` | `true`  | Enables `@swmansion/docusaurus-plugin-llms`. Pass `false` to disable, or an object to forward options to the plugin. |
 | `collapsibleSidebar` | `false` | Lets doc sidebar categories collapse and expand. Pass `true` to opt in, then control the details with the standard Docusaurus sidebar options (see [Collapsible sidebar](#collapsible-sidebar)). |
+| `landingPage` | `true` | Renders the site root (`baseUrl`) as a landing page: a transparent, non-sticky navbar with the hero logo and no search or mobile menu. Pass `false` to render the root with the same navbar and footer as a docs page, for example when the root page shows the docs sidebar. |
 
 ## Customization
 
