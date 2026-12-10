@@ -7,7 +7,36 @@ import IconMarkdown from '../Icon/Markdown';
 import IconChatGPT from '../Icon/ChatGPT';
 import IconClaude from '../Icon/Claude';
 import IconChevron from '../Icon/Chevron';
+import IconSuccess from '../Icon/Success';
+import IconClose from '../Icon/Close';
+import { copyMarkdown } from './copyMarkdown';
 
+type CopyState = 'idle' | 'copied' | 'failed';
+
+const COPY_LABELS: Record<CopyState, string> = {
+  idle: 'Copy page',
+  copied: 'Copied',
+  failed: 'Copy failed',
+};
+
+function CopyStateIcon({ state }: { state: CopyState }) {
+  if (state === 'copied') return <IconSuccess width={16} height={16} />;
+  if (state === 'failed')
+    return <IconClose width={12} height={12} strokeWidth={2} />;
+  return <IconCopy size={16} />;
+}
+
+function useCopyState() {
+  const [copyState, setCopyState] = useState<CopyState>('idle');
+
+  useEffect(() => {
+    if (copyState === 'idle') return undefined;
+    const timer = window.setTimeout(() => setCopyState('idle'), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copyState]);
+
+  return [copyState, setCopyState] as const;
+}
 
 function LLMButtonContent({ className }: { className?: string }) {
   const version = useDocsVersion();
@@ -15,6 +44,7 @@ function LLMButtonContent({ className }: { className?: string }) {
   const { permalink } = metadata;
 
   const [open, setOpen] = useState(false);
+  const [copyState, setCopyState] = useCopyState();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const mdUrl = `${permalink}.md`;
@@ -34,14 +64,13 @@ function LLMButtonContent({ className }: { className?: string }) {
 
   if (!version) return null;
 
-  const copyMarkdown = async () => {
+  const copyPage = async () => {
     try {
-      const res = await fetch(mdUrl);
-      const text = await res.text();
-      await navigator.clipboard.writeText(text);
-      setOpen(false);
+      await copyMarkdown(mdUrl);
+      setCopyState('copied');
     } catch (err) {
       console.error('failed to copy', err);
+      setCopyState('failed');
     }
   };
 
@@ -50,7 +79,7 @@ function LLMButtonContent({ className }: { className?: string }) {
     {
       label: 'Copy Markdown',
       icon: <IconCopy size={16} />,
-      onClick: copyMarkdown,
+      onClick: copyPage,
     },
     {
       label: 'View Markdown',
@@ -87,8 +116,20 @@ function LLMButtonContent({ className }: { className?: string }) {
         onClick={() => setOpen(!open)}
         aria-haspopup="true"
         aria-expanded={open}>
-        <IconCopy size={16} />
-        <span>Copy page</span>
+        <span className={styles.iconContainer}>
+          <CopyStateIcon state={copyState} />
+        </span>
+        <span className={styles.labels}>
+          {Object.values(COPY_LABELS).map((label) => (
+            <span
+              key={label}
+              className={styles.hiddenLabel}
+              aria-hidden="true">
+              {label}
+            </span>
+          ))}
+          <span aria-live="polite">{COPY_LABELS[copyState]}</span>
+        </span>
         <IconChevron size={12} className={styles.chevron} />
       </button>
 
