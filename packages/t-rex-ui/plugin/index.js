@@ -156,7 +156,9 @@ function resolveSitePath(link, siteUrl, baseUrl) {
 }
 
 async function convertMdxToMd(content, resolveLink) {
-  const preprocessed = stripHtmlComments(convertAdmonitions(content));
+  const preprocessed = stripHtmlComments(
+    convertAdmonitions(stripHeadingIds(content))
+  );
 
   const file = await unified()
     .use(remarkParse)
@@ -173,22 +175,34 @@ function stripHtmlComments(content) {
   return content.replace(/<!--[\s\S]*?-->/g, '');
 }
 
+function stripHeadingIds(content) {
+  return content.replace(/^(#{1,6}[ \t].*?)[ \t]*\{#[\w-]+\}[ \t]*$/gm, '$1');
+}
+
+const ADMONITION_PATTERN =
+  /:::(\w+)?(?:\[([^\n]*)\]|[ \t]+([^\n]*?))?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*:::/g;
+
+function admonitionLabel(type, title) {
+  if (title) return title;
+  if (type) return type.charAt(0).toUpperCase() + type.slice(1);
+  return '';
+}
+
 function convertAdmonitions(content) {
   return content.replace(
-    /:::(\w+)?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*:::/g,
-    (_, type, body) => {
+    ADMONITION_PATTERN,
+    (_, type, bracketTitle, inlineTitle, body) => {
       const trimmed = body.trim();
       if (!trimmed) return '';
 
-      const label = type
-        ? `> **${type.charAt(0).toUpperCase() + type.slice(1)}**\n>\n`
-        : '';
+      const label = admonitionLabel(type, bracketTitle || inlineTitle);
+      const heading = label ? `> **${label}**\n>\n` : '';
       const lines = trimmed
         .split('\n')
         .map((line) => `> ${line}`)
         .join('\n');
 
-      return label + lines;
+      return heading + lines;
     }
   );
 }
