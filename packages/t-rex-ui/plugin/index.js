@@ -180,7 +180,7 @@ function stripHeadingIds(content) {
 }
 
 const ADMONITION_PATTERN =
-  /:::(\w+)?(?:\[([^\n]*)\]|[ \t]+([^\n]*?))?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*:::/g;
+  /(?<=^[ \t]*):::(\w+)?(?:\[([^\n]*)\]|[ \t]+([^\n]*?))?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*:::/gm;
 
 function admonitionLabel(type, title) {
   if (title) return title;
