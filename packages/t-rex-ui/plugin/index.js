@@ -176,7 +176,7 @@ function stripHtmlComments(content) {
 }
 
 function stripHeadingIds(content) {
-  return content.replace(/^(#{1,6}[ \t].*?)[ \t]*\{#[\w-]+\}[ \t]*$/gm, '$1');
+  return content.replace(/^(#{1,6}[ \t].*?)[ \t]*\{#[^}]+\}[ \t]*$/gm, '$1');
 }
 
 const ADMONITION_PATTERN =
