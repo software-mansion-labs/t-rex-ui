@@ -229,7 +229,7 @@ function stripMdxNodes(node) {
     if (child.type === 'mdxJsxFlowElement' || child.type === 'mdxJsxTextElement') {
       if (child.children && child.children.length > 0) {
         stripMdxNodes(child);
-        return child.children;
+        return withElementLabel(child);
       }
       return [];
     }
@@ -237,6 +237,29 @@ function stripMdxNodes(node) {
     stripMdxNodes(child);
     return [child];
   });
+}
+
+function withElementLabel(element) {
+  const label = element.type === 'mdxJsxFlowElement' && elementLabel(element);
+  if (!label || element.children.length === 0) return element.children;
+
+  const strong = { type: 'strong', children: [{ type: 'text', value: label }] };
+  return [{ type: 'paragraph', children: [strong] }, ...element.children];
+}
+
+function elementLabel(element) {
+  return (
+    stringAttribute(element, 'label') ??
+    (element.name === 'TabItem' ? stringAttribute(element, 'value') : undefined)
+  );
+}
+
+function stringAttribute(element, name) {
+  const attribute = element.attributes.find(
+    (attr) => attr.type === 'mdxJsxAttribute' && attr.name === name
+  );
+  const value = typeof attribute?.value === 'string' ? attribute.value.trim() : '';
+  return value || undefined;
 }
 
 async function getFiles(dir) {
