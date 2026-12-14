@@ -85,3 +85,15 @@
   margin-left: 16px;
   margin-bottom: 8px;
 }
+.labels {
+  display: grid;
+  justify-items: start;
+}
+
+.labels > span {
+  grid-area: 1 / 1;
+}
+
+.hiddenLabel {
+  visibility: hidden;
+}
