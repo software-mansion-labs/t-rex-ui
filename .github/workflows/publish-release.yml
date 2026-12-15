@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/publish-release.yml
+      - .github/scripts/next-patch.sh
   workflow_dispatch:
     inputs:
       version:
@@ -44,18 +45,15 @@ jobs:
 
       - name: Resolve release version
         id: version
-        run: |
-          if [ -n "${{ inputs.version }}" ]; then
-            NEXT="${{ inputs.version }}"
-            echo "Using provided version: $NEXT"
-          else
-            LATEST=$(npm view @swmansion/t-rex-ui version)
-            NEXT=$(node -e "const [a, b, c] = '$LATEST'.split('.').map(Number); console.log([a, b, c + 1].join('.'))")
-            echo "Latest published: $LATEST, releasing: $NEXT"
-          fi
-          echo "version=$NEXT" >> "$GITHUB_OUTPUT"
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: bash .github/scripts/next-patch.sh
 
       - name: Publish package
+        id: publish
+        continue-on-error: ${{ github.event_name == 'push' }}
+        env:
+          NPM_CONFIG_LOGS_DIR: ${{ runner.temp }}/publish-logs
         uses: software-mansion/npm-package-publish@bbfbcdf3f27e2dc288d7d56f5989a731efc79e6f
         with:
           package-name: '@swmansion/t-rex-ui'
@@ -65,19 +63,42 @@ jobs:
           version: ${{ steps.version.outputs.version }}
           dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run || 'false' }}
 
+      - name: Wait for an already staged release
+        if: steps.publish.outcome == 'failure'
+        id: retry
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if ! grep -F "Cannot publish over previously staged version \"$VERSION\"" "$RUNNER_TEMP"/publish-logs/*.log; then
+            exit 1
+          fi
+          rm "packages/t-rex-ui/swmansion-t-rex-ui-$VERSION.tgz"
+          bash .github/scripts/next-patch.sh "$VERSION"
+
+      - name: Retry publish with the next patch
+        if: steps.retry.outputs.version != ''
+        uses: software-mansion/npm-package-publish@bbfbcdf3f27e2dc288d7d56f5989a731efc79e6f
+        with:
+          package-name: '@swmansion/t-rex-ui'
+          package-json-path: packages/t-rex-ui/package.json
+          install-dependencies-command: yarn install --immutable
+          release-type: stable
+          version: ${{ steps.retry.outputs.version }}
+          dry-run: 'false'
+
       - name: Commit version bump to main
         if: github.event_name == 'push'
+        env:
+          VERSION: ${{ steps.retry.outputs.version || steps.version.outputs.version }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- packages/t-rex-ui/package.json; then
-            echo "No version change to commit"
-            exit 0
-          fi
-          git add packages/t-rex-ui/package.json
-          git commit -m "chore: release v${{ steps.version.outputs.version }}"
           git fetch origin main
-          git rebase origin/main
+          git restore packages/t-rex-ui/package.json
+          git switch --detach FETCH_HEAD
+          npm pkg set version="$VERSION" --prefix packages/t-rex-ui
+          git add packages/t-rex-ui/package.json
+          git commit -m "chore: release v$VERSION"
           git push origin HEAD:main
 
   dry-run:
