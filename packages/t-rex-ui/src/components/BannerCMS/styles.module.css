@@ -1,0 +1,26 @@
+.topBar {
+  position: relative;
+  /* Below the navbar, whose mobile menu opens over the bar. */
+  z-index: calc(var(--ifm-z-index-fixed) - 1);
+}
+
+.sidebar {
+  margin-block: 1.25rem;
+}
+
+/* Before the feed loads: no gap unless space is reserved for a banner. */
+.sidebar[aria-hidden] {
+  margin-block: min(1.25rem, var(--sidebar-reserved));
+}
+
+.inline {
+  margin-block: 1.5rem;
+}
+
+@media print {
+  .topBar,
+  .sidebar,
+  .inline {
+    display: none;
+  }
+}

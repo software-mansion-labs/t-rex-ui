@@ -13,6 +13,7 @@ import {
   HomepageButton,
 } from '../HomepageButton';
 import styles from './styles.module.css';
+import { BannerCMSSidebar } from '../BannerCMS';
 
 interface TOCItemsProps {
   toc?: TOCItem[];
@@ -80,7 +81,7 @@ export function TOCItems({
             />
           </div>
         </div>
-      
+      <BannerCMSSidebar />
     </>
   );
 }

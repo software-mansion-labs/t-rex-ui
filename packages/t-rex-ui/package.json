@@ -25,7 +25,8 @@
     "./topbar-banner": "./dist/components/TopbarBanner/shared.js",
     "./theme": "./theme.cjs",
     "./preset": "./preset.cjs",
-    "./platform-circles": "./plugin/platform-circles.js"
+    "./platform-circles": "./plugin/platform-circles.js",
+    "./bannercms": "./plugin/bannercms.cjs"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org"
@@ -46,6 +47,7 @@
     "@docusaurus/plugin-debug": "3.9.2",
     "@docusaurus/preset-classic": "3.9.2",
     "@docusaurus/theme-search-algolia": "3.9.2",
+    "dompurify": "3.5.0",
     "fs-extra": "^11.3.3",
     "gray-matter": "^4.0.3",
     "remark-mdx": "^3.0.0",
