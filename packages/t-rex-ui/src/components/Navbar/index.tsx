@@ -1,5 +1,6 @@
 import NavbarLayout from './Layout';
 import NavbarContent from './Content';
+import { BannerCMSTopBar } from '../BannerCMS';
 
 export interface NavbarProps {
   heroImages?: { logo: string; title?: string };
@@ -16,17 +17,22 @@ export function Navbar({
   isThemeSwitcherShown = true,
   useLandingLogoDualVariant = false,
 }: NavbarProps) {
+  // The top bar is the navbar's sibling, so it scrolls away while the navbar
+  // stays sticky, like Docusaurus's announcement bar.
   return (
-    <NavbarLayout
-      isAlgoliaActive={isAlgoliaActive}
-      isThemeSwitcherShown={isThemeSwitcherShown}>
-      <NavbarContent
-        isThemeSwitcherShown={isThemeSwitcherShown}
+    <>
+      <BannerCMSTopBar />
+      <NavbarLayout
         isAlgoliaActive={isAlgoliaActive}
-        useLandingLogoDualVariant={useLandingLogoDualVariant}
-        heroImages={heroImages}
-        titleImages={titleImages}
-      />
-    </NavbarLayout>
+        isThemeSwitcherShown={isThemeSwitcherShown}>
+        <NavbarContent
+          isThemeSwitcherShown={isThemeSwitcherShown}
+          isAlgoliaActive={isAlgoliaActive}
+          useLandingLogoDualVariant={useLandingLogoDualVariant}
+          heroImages={heroImages}
+          titleImages={titleImages}
+        />
+      </NavbarLayout>
+    </>
   );
 }

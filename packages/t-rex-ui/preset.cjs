@@ -3,11 +3,16 @@ const path = require('path');
 
 /**
  * @param {import('@docusaurus/types').LoadContext} _context
- * @param {{ llms?: boolean | object, collapsibleSidebar?: boolean, landingPage?: boolean }} options
+ * @param {{ llms?: boolean | object, collapsibleSidebar?: boolean, landingPage?: boolean, bannercms?: object }} options
  * @returns {import('@docusaurus/types').Preset}
  */
 function presetTRexUI(_context, options = {}) {
-  const { llms = true, collapsibleSidebar = false, landingPage = true } = options;
+  const {
+    llms = true,
+    collapsibleSidebar = false,
+    landingPage = true,
+    bannercms,
+  } = options;
 
   /** @type {import('@docusaurus/types').PluginConfig[]} */
   const plugins = [];
@@ -22,8 +27,26 @@ function presetTRexUI(_context, options = {}) {
     );
   }
 
+  /** @type {import('@docusaurus/types').PluginConfig[]} */
+  const themes = [
+    /** @type {import('@docusaurus/types').PluginConfig} */ ([
+      path.join(__dirname, 'theme.cjs'),
+      { showLLMButton: llms !== false, collapsibleSidebar, landingPage },
+    ]),
+  ];
+  // A theme, not a plugin: a preset's plugins load before its themes, so its
+  // Layout/Provider would sit under theme-classic's and never be used.
+  if (bannercms) {
+    themes.push(
+      /** @type {import('@docusaurus/types').PluginConfig} */ ([
+        require.resolve('./plugin/bannercms.cjs'),
+        bannercms,
+      ])
+    );
+  }
+
   return {
-    themes: [/** @type {import('@docusaurus/types').PluginConfig} */ ([path.join(__dirname, 'theme.cjs'), { showLLMButton: llms !== false, collapsibleSidebar, landingPage }])],
+    themes,
     plugins,
   };
 }
